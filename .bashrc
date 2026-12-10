@@ -26,10 +26,11 @@ if [ -f "$HOME/google-cloud-sdk/completion.bash.inc" ]; then . "$HOME/google-clo
 alias dots='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
 
 # Switch active GitHub account (git push uses whichever is active)
-#   ghs | ghs work | ghs me   (usernames live in untracked ~/.config/ghs.local)
+#   ghs | ghs work | ghs me | ghs who   (usernames live in untracked ~/.config/ghs.local)
 ghs() {
     [ -f ~/.config/ghs.local ] && . ~/.config/ghs.local
     case "$1" in
+        who) echo "Active GitHub account: $(gh config get -h github.com user)"; return ;;
         work) gh auth switch -h github.com -u "$GHS_WORK" ;;
         me|personal) gh auth switch -h github.com -u "$GHS_ME" ;;
         "") gh auth switch -h github.com ;;
