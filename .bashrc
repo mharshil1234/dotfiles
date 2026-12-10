@@ -24,3 +24,15 @@ if [ -f "$HOME/google-cloud-sdk/completion.bash.inc" ]; then . "$HOME/google-clo
 
 # Dotfiles repo (see ~/.dotfiles)
 alias dots='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
+
+# Switch active GitHub account (git push uses whichever is active)
+#   ghs | ghs work | ghs me   (usernames live in untracked ~/.config/ghs.local)
+ghs() {
+    [ -f ~/.config/ghs.local ] && . ~/.config/ghs.local
+    case "$1" in
+        work) gh auth switch -h github.com -u "$GHS_WORK" ;;
+        me|personal) gh auth switch -h github.com -u "$GHS_ME" ;;
+        "") gh auth switch -h github.com ;;
+        *) gh auth switch -h github.com -u "$1" ;;
+    esac && echo "Active GitHub account: $(gh api user -q .login)"
+}
