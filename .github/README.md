@@ -92,7 +92,17 @@ pacman -Qqen | grep -vx tlp | grep -vxF -f packages-personal.txt | sort > packag
 pacman -Qqem | grep -vE '^(illogical-impulse-|yay$)|-debug$' | grep -vxF -f packages-personal.txt | sort > packages-aur.txt
 ```
 
-### Updating
+### Updating the system
+Use `update` (`~/.local/bin/update`) instead of `sudo pacman -Syu`. It runs the normal update, then repairs what Arch updates tend to break here:
+
+1. Runs `sudo pacman -Syu` (extra arguments are passed through).
+2. Checks Quickshell against the installed Qt (`quickshell --private-check-compat`). Quickshell uses Qt's private API, so every Qt update needs a rebuild, or the bar, lock screen and pop-ups won't start. If needed, it rebuilds and reinstalls it from `.bootstrap/pkgbuilds/illogical-impulse-quickshell-git/`, then restarts the shell. If the pinned commit no longer compiles, it retries with the latest Quickshell and saves the new pin to the PKGBUILD. Commit that change.
+3. Reloads Hyprland and prints any config errors (Hyprland changes its config rules between versions). It reports them; fixing is by hand.
+4. Says when to reboot after a kernel update.
+
+AUR packages aren't included: run `yay -Sua` for those. If you ran plain `pacman -Syu` and the bar is gone, run `update` and it will rebuild Quickshell.
+
+### Updating the dotfiles
 Already installed? Pull in the latest changes with:
 
 ```bash
