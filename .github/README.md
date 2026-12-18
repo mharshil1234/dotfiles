@@ -127,3 +127,6 @@ Not sure what changed? `dots diff --stat ORIG_HEAD HEAD` lists every file the pu
 ## Notes
 - **Colors:** they come from the wallpaper. Changing the wallpaper (or dark/light mode) regenerates colors for the shell and bar, GTK, Qt, kitty (including tabs and the prompt), Hyprland (including window borders), Spotify, VS Code and mpv. Because of that, `gtk-4.0/gtk.css` and Spotify's `color.ini` change with every wallpaper switch; committing them is optional.
 - **Secrets:** none are stored here. The shell keeps API keys in the system keyring.
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md).
