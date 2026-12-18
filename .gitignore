@@ -1,0 +1,13 @@
+# Ignore rules for the dotfiles repo (work tree = ~). Only affects this repo;
+# other git repos inside ~ have their own root and never read this file.
+#
+# Regenerated on every wallpaper / dark-light switch, and recreated on a fresh
+# install by switchwall.sh, so there's nothing worth committing:
+/.config/gtk-4.0/gtk.css
+/.config/gtk-4.0/colors.css
+#
+# Also regenerated, but still tracked on purpose because a fresh install needs
+# them before colors are generated (can't be ignored while tracked):
+#   .config/hypr/hyprland/colors.lua      Hyprland fails to load without it
+#   .config/kitty/tab-colors.conf         included by kitty.conf
+#   .config/spicetify/Themes/MaterialYou/color.ini   needed by `spicetify apply`
