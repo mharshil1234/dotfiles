@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Full system update that also repairs the end-4 / Quickshell setup afterwards.
+#  1. sudo pacman -Syu (extra args are passed through)
+#  2. If Qt changed under Quickshell, rebuild + reinstall it from the vendored
+#     PKGBUILD. If the pinned commit no longer compiles, retry with latest
+#     Quickshell master and save that pin back to the PKGBUILD.
+#  3. Restart Quickshell and report any Hyprland config errors.
+set -uo pipefail
+
+PKGDIR="$HOME/.bootstrap/pkgbuilds/illogical-impulse-quickshell-git"
+BUILD="${XDG_CACHE_HOME:-$HOME/.cache}/qs-build"
+QS_REPO="https://git.outfoxxed.me/quickshell/quickshell"
+
+say() { printf '\e[1;34m::\e[0m %s\n' "$*"; }
+warn() { printf '\e[1;31m::\e[0m %s\n' "$*"; }
+
+sudo pacman -Syu "$@" || exit $?
+
+if quickshell --private-check-compat >/dev/null 2>&1; then
+    say "Quickshell is compatible with the installed Qt"
+else
+    say "Qt changed under Quickshell: rebuilding it"
+    build() { (cd "$BUILD" && makepkg -fsr --noconfirm); }
+
+    rm -rf "$BUILD" && cp -r "$PKGDIR" "$BUILD"
+    if ! build; then
+        head=$(git ls-remote "$QS_REPO" refs/heads/master | cut -f1)
+        warn "Pinned commit failed to build; retrying with master ($head)"
+        rm -rf "$BUILD" && cp -r "$PKGDIR" "$BUILD"
+        sed -i "s/^_commit=.*/_commit='$head'/" "$BUILD/PKGBUILD"
+        if build; then
+            sed -i "s/^_commit=.*/_commit='$head'/" "$PKGDIR/PKGBUILD"
+            say "Saved new pin to $PKGDIR/PKGBUILD (remember to commit it)"
+        else
+            warn "Quickshell build failed. Bar/lock screen will be down until fixed."
+            exit 1
+        fi
+    fi
+    sudo pacman -U --noconfirm "$BUILD"/*.pkg.tar.zst || exit $?
+
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        qs -c ii kill >/dev/null 2>&1
+        hyprctl dispatch 'hl.dsp.exec_cmd("qs -c ii")' >/dev/null
+        say "Quickshell restarted"
+    fi
+fi
+
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    hyprctl reload >/dev/null
+    sleep 1
+    errs=$(hyprctl configerrors)
+    if [[ -n "${errs//[[:space:]]/}" ]]; then
+        warn "Hyprland config errors after update:"
+        echo "$errs"
+    else
+        say "Hyprland config OK"
+    fi
+fi
+
+if [[ "$(pacman -Q linux | awk '{print $2}' | sed 's/\.arch/-arch/')" != "$(uname -r)" ]]; then
+    say "Kernel was updated: reboot when convenient"
+fi
