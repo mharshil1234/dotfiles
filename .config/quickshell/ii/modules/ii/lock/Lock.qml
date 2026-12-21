@@ -19,6 +19,7 @@ LockScreen {
         interval: 150
         repeat: false
         onTriggered: {
+            // One sequential script so the dispatches can't race each other
             var batch = ""
             for (var j = 0; j < Quickshell.screens.length; ++j) {
                 var monName = Quickshell.screens[j].name
@@ -27,9 +28,11 @@ LockScreen {
                     batch += `hyprctl dispatch 'hl.dsp.focus({monitor="${monName}"})'; hyprctl dispatch 'hl.dsp.focus({workspace=${wsId}})';`
                 }
             }
-            if (batch.length > 0) {
-                Quickshell.execDetached(["bash", "-c", batch])
-            }
+            // Refocus the window that had focus when locking (address saved by the lock batch)
+            batch += `f="\${XDG_RUNTIME_DIR:-/tmp}/ii-lock-window"; a=$(cat "$f" 2>/dev/null); [ -n "$a" ] && hyprctl dispatch "hl.dsp.focus({window=\\"address:$a\\"})"; rm -f "$f";`
+            // Nudge the cursor so pointer focus is recomputed (otherwise clicks can go nowhere)
+            batch += `p=$(hyprctl cursorpos); x=\${p%%,*}; y=\${p##* }; hyprctl dispatch "hl.dsp.cursor.move({x=$((x+1)),y=$y})"; hyprctl dispatch "hl.dsp.cursor.move({x=$x,y=$y})";`
+            Quickshell.execDetached(["bash", "-c", batch])
         }
     }
 
@@ -44,7 +47,8 @@ LockScreen {
             if (GlobalStates.screenLocked) {
                 // Lock: save workspace per monitor and move all to temp workspace in one batch
                 var next = {}
-                var batch = "keyword animation workspaces,1,7,menu_decel,slidevert; "
+                // Save the focused window first so unlock can refocus it
+                var batch = `hyprctl -j activewindow | grep -m1 '"address"' | cut -d'"' -f4 > "\${XDG_RUNTIME_DIR:-/tmp}/ii-lock-window"; `
                 for (var i = 0; i < Quickshell.screens.length; ++i) {
                     var mon = Quickshell.screens[i].name
                     var mData = HyprlandData.monitors.find(m => m.name === mon)

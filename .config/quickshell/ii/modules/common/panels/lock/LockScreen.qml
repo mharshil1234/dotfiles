@@ -75,8 +75,8 @@ Scope {
             // fallback lock you can't interact with.
             GlobalStates.screenLocked = false;
             
-            // Refocus last focused window on unlock (hack)
-            Quickshell.execDetached(["bash", "-c", `sleep 0.2; hyprctl dispatch 'hl.dsp.workspace.toggle_special("special")'; hyprctl dispatch 'hl.dsp.workspace.toggle_special("special")'`])
+            // Refocus is done in ii/lock/Lock.qml (one sequential script; the old
+            // double toggle_special hack raced it and could leave input stuck)
 
             // Reset
             lockContext.reset();
