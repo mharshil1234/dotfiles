@@ -19,6 +19,7 @@ Singleton {
     property double dndUntil: 0 // custom: Do-not-disturb end time (ms since epoch), 0 = until turned off (StatusIndicators.qml)
     property bool mediaPopupByHover: false // opened by hovering (closes when the pointer leaves), not by click
     property real mediaPillX: -1 // custom: screen x of the island bar's Spotify pill (media popup lines up with it)
+    property bool livingIslandVisible: false // custom: the bar's living island shows volume/brightness itself (LivingIsland.qml)
     property bool osdBrightnessOpen: false
     property bool osdVolumeOpen: false
     property bool oskOpen: false

@@ -15,6 +15,8 @@ Scope {
     property string protectionMessage: ""
     property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
 
+    // custom: the living island in the bar shows volume/brightness, unless the bar is hidden, locked or behind a fullscreen window
+    readonly property bool islandShowsIt: GlobalStates.livingIslandVisible && GlobalStates.barOpen && !GlobalStates.screenLocked
     property string currentIndicator: "volume"
     property var indicators: [
         {
@@ -52,7 +54,7 @@ Scope {
         function onBrightnessChanged() {
             root.protectionMessage = "";
             root.currentIndicator = "brightness";
-            root.triggerOsd();
+            if (!root.islandShowsIt) root.triggerOsd();
         }
     }
 
@@ -72,13 +74,13 @@ Scope {
             if (!Audio.ready)
                 return;
             root.currentIndicator = "volume";
-            root.triggerOsd();
+            if (!root.islandShowsIt) root.triggerOsd();
         }
         function onMutedChanged() {
             if (!Audio.ready)
                 return;
             root.currentIndicator = "volume";
-            root.triggerOsd();
+            if (!root.islandShowsIt) root.triggerOsd();
         }
     }
 

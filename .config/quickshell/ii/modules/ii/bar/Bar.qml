@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Services.Mpris
 import qs
 import qs.services
 import qs.modules.common
@@ -211,6 +212,43 @@ Scope {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // Custom: the living island around the workspaces, in its own small window above the bar
+    Variants {
+        model: {
+            const list = Config.options.bar.screenList;
+            return !list || list.length === 0 ? Quickshell.screens : Quickshell.screens.filter(screen => list.includes(screen.name));
+        }
+        LazyLoader {
+            id: islandLoader
+            required property ShellScreen modelData
+            active: GlobalStates.barOpen && !GlobalStates.screenLocked
+            component: PanelWindow {
+                id: islandWindow
+                screen: islandLoader.modelData
+                visible: !island.covered
+                color: "transparent"
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.namespace: "quickshell:island"
+                WlrLayershell.layer: WlrLayer.Overlay
+                anchors.top: true
+                implicitWidth: 760
+                implicitHeight: 430
+                mask: Region { item: island }
+                Component.onCompleted: GlobalFocusGrab.addPersistent(islandWindow)
+                Component.onDestruction: GlobalFocusGrab.removePersistent(islandWindow)
+                LivingIsland {
+                    id: island
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: (Appearance.sizes.barHeight - pillHeight) / 2
+                    monitor: Hyprland.monitorFor(islandWindow.screen)
+                    brightnessMonitor: Brightness.getMonitorForScreen(islandWindow.screen)
+                    covered: ToplevelManager.activeToplevel?.fullscreen ?? false
+                    player: Mpris.players.values.find(p => (p.dbusName ?? "").startsWith("org.mpris.MediaPlayer2.spotify")) ?? null
                 }
             }
         }

@@ -34,9 +34,6 @@ Item {
     readonly property color colText: Appearance.colors.colOnLayer0
     readonly property color colDim: Appearance.colors.colSubtext
 
-    readonly property MprisPlayer spotify: Mpris.players.values.find(p =>
-        (p.dbusName ?? "").startsWith("org.mpris.MediaPlayer2.spotify")) ?? null
-
     // ── Shared island look ──────────────────────────────────────────────
     component Island: Item {
         id: island
@@ -101,7 +98,7 @@ Item {
     // ── Left half: launcher + window, resources ─────────────────────────
     FocusedScrollMouseArea {
         id: leftArea
-        anchors { top: parent.top; bottom: parent.bottom; left: parent.left; right: workspacesIsland.left }
+        anchors { top: parent.top; bottom: parent.bottom; left: parent.left; right: parent.horizontalCenter }
         onScrollDown: Brightness.decreaseBrightness()
         onScrollUp: Brightness.increaseBrightness()
         onMovedAway: GlobalStates.osdBrightnessOpen = false
@@ -163,21 +160,12 @@ Item {
         }
     }
 
-    // ── Center: workspaces ──────────────────────────────────────────────
-    Island {
-        id: workspacesIsland
-        anchors.centerIn: parent
-        padding: 10
-        IslandWorkspaces {
-            anchors.verticalCenter: parent.verticalCenter
-            monitor: root.monitor
-        }
-    }
+    // The center (workspaces + living island) is its own window: LivingIsland.qml, opened from Bar.qml
 
-    // ── Right half: Spotify, tools, status, battery + clock ─────────────
+    // ── Right half: tools, status, battery + clock ─────────────
     FocusedScrollMouseArea {
         id: rightArea
-        anchors { top: parent.top; bottom: parent.bottom; left: workspacesIsland.right; right: parent.right }
+        anchors { top: parent.top; bottom: parent.bottom; left: parent.horizontalCenter; right: parent.right }
         onScrollDown: Audio.decrementVolume()
         onScrollUp: Audio.incrementVolume()
         onMovedAway: GlobalStates.osdVolumeOpen = false
@@ -195,24 +183,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        // Tell the media popup where the Spotify island is, so it opens right under it
+        // Center the media popup (Super+M) under the island
         Binding {
             target: GlobalStates
             property: "mediaPillX"
-            value: rightArea.x + mediaIsland.x
-            when: mediaIsland.visible
-        }
-
-        // Spotify, placed just right of the workspaces
-        Island {
-            id: mediaIsland
-            visible: root.spotify !== null
-            anchors { left: parent.left; leftMargin: root.gap; verticalCenter: parent.verticalCenter }
-            padding: 4
-            SpotifyPill {
-                anchors.verticalCenter: parent.verticalCenter
-                player: root.spotify
-            }
+            value: (root.width - Appearance.sizes.mediaControlsWidth) / 2 + Appearance.sizes.elevationMargin
         }
 
         RowLayout {
