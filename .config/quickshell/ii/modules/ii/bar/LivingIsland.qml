@@ -38,13 +38,13 @@ Item {
     readonly property color colRed: "#ff5d55"
 
     // ── Open / closed ───────────────────────────────────────────────────
-    property bool pinned: false
+    property bool pinned: false // opened by a shortcut (qs -c ii ipc call island toggle)
     property bool hoverOpen: false
     readonly property bool expanded: pinned || hoverOpen
     property bool pickAwake: false // the card's button row shows awake durations instead
     onExpandedChanged: if (!expanded) pickAwake = false
     function toggle() { pinned = !expanded; hoverOpen = false; }
-    HoverHandler { id: hover }
+    HoverHandler { id: hover; onHoveredChanged: if (!hovered) root.pinned = false } // leaving always closes it, however it was opened
     Timer { // just long enough to ignore the pointer passing by
         interval: 100
         running: hover.hovered && !root.expanded
@@ -203,10 +203,7 @@ Item {
             const t = Date.now();
             if (t - lastClick < 350) return; // the click can arrive twice; ignore the echo
             lastClick = t;
-            if (event.button === Qt.LeftButton) {
-                if (root.hoverOpen) { root.hoverOpen = false; root.pinned = true; }
-                else root.toggle();
-            }
+            if (event.button === Qt.LeftButton) root.hoverOpen = true;
             else if (event.button === Qt.MiddleButton) root.player?.togglePlaying();
             else if (event.button === Qt.BackButton) root.player?.previous();
             else root.player?.next();

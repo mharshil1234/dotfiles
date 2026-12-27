@@ -52,7 +52,7 @@ Item {
     property bool pinned: false // qs -c ii ipc call stats toggle
     property bool hoverOpen: false
     readonly property bool expanded: pinned || hoverOpen
-    HoverHandler { id: hover }
+    HoverHandler { id: hover; onHoveredChanged: if (!hovered) root.pinned = false } // leaving always closes it, however it was opened
     Timer { interval: 100; running: hover.hovered && !root.expanded; onTriggered: root.hoverOpen = true }
     Timer { interval: 130; running: !hover.hovered && root.hoverOpen; onTriggered: root.hoverOpen = false }
     property real open: expanded ? 1 : 0
