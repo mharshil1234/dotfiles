@@ -204,6 +204,14 @@ Singleton {
         root.discard(id); // Emit signal
     }
 
+    function discardNotifications(ids) { // custom: several at once, saving the file only once
+        const gone = new Set(ids);
+        root.list = root.list.filter((notif) => !gone.has(notif.notificationId));
+        notifFileView.setText(stringifyList(root.list));
+        notifServer.trackedNotifications.values.filter((notif) => gone.has(notif.id + root.idOffset)).forEach((notif) => notif.dismiss());
+        ids.forEach((id) => root.discard(id));
+    }
+
     function discardAllNotifications() {
         root.list = []
         triggerListChange()

@@ -24,6 +24,7 @@ Scope {
         WlrLayershell.namespace: "quickshell:sidebarRight"
         WlrLayershell.keyboardFocus: GlobalStates.sidebarRightOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"
+        mask: Region { item: sidebarContentLoader.item?.panel ?? null }
 
         anchors {
             top: true
