@@ -56,6 +56,7 @@ Item {
     property string flash: "" // short-lived: volume, brightness, power, bluetooth, done
     property string flashText: ""
     property string flashValue: ""
+    property real flashLevel: -1 // bluetooth battery, 0-1
     property bool settled: false // ignore value changes while the shell starts
     function show(what, ms, text = "", value = "") {
         if (!settled) return;
@@ -76,8 +77,8 @@ Item {
     property var btDevice: BluetoothStatus.firstActiveDevice
     property string btName: ""
     onBtDeviceChanged: {
-        if (btDevice) { btName = btDevice.name; show("bluetooth", 4000, btName, btDevice.batteryAvailable ? `${Math.round(btDevice.battery * 100)}%` : Translation.tr("Connected")); }
-        else if (btName) show("bluetooth", 3000, btName, Translation.tr("Disconnected"));
+        if (btDevice) { btName = btDevice.name; flashLevel = btDevice.batteryAvailable ? btDevice.battery : -1; show("bluetooth", 4000, btName, Translation.tr("Connected")); }
+        else if (btName) { flashLevel = -1; show("bluetooth", 3000, btName, Translation.tr("Disconnected")); }
     }
 
     readonly property string mode: {
@@ -97,9 +98,9 @@ Item {
         case "volume": return { icon: Audio.sink?.audio.muted ? "volume_off" : Audio.value < 0.4 ? "volume_down" : "volume_up", text: Audio.sink?.audio.muted ? Translation.tr("Muted") : Translation.tr("Volume"), color: Audio.sink?.audio.muted ? colRed : colText, level: Audio.value };
         case "brightness": return { icon: "light_mode", text: Translation.tr("Brightness"), color: colAmber, level: brightnessMonitor?.brightness ?? 0 };
         case "waiting": return { icon: "auto_awesome", text: "Claude", color: colClaude, value: ClaudeStatus.waiting.length > 1 ? Translation.tr("%1 need you").arg(ClaudeStatus.waiting.length) : Translation.tr("Needs you"), strong: true };
-        case "done": return { icon: "check_circle", text: flashText || "Claude", color: colGreen, value: Translation.tr("Finished"), strong: true };
-        case "power": return { icon: Battery.isPluggedIn ? "bolt" : "battery_android_full", text: Battery.isPluggedIn ? Translation.tr("Charging") : Translation.tr("On battery"), color: Battery.isPluggedIn ? colGreen : colAmber, value: `${Math.round(Battery.percentage * 100)}%`, strong: true };
-        case "bluetooth": return { icon: "headphones", text: flashText, color: colBlue, value: flashValue };
+        case "done": return { icon: "check_circle", text: "Claude", color: colGreen, value: Translation.tr("Finished"), strong: true };
+        case "power": return { icon: Battery.isPluggedIn ? "bolt" : "battery_android_full", text: Battery.isPluggedIn ? Translation.tr("Charging") : Translation.tr("On battery"), color: Battery.isPluggedIn ? colGreen : colAmber, level: Battery.percentage };
+        case "bluetooth": return { icon: "headphones", text: flashText, color: colBlue, value: flashValue, level: flashLevel >= 0 ? flashLevel : undefined };
         case "focus": return { icon: TimerService.pomodoroBreak ? "local_cafe" : "timer", text: TimerService.pomodoroBreak ? Translation.tr("Break") : Translation.tr("Focus"), color: colAmber, value: clock(TimerService.pomodoroSecondsLeft), strong: true };
         case "busy": return { icon: "auto_awesome", text: "Claude", color: colClaude, value: ClaudeStatus.busy.length > 1 ? Translation.tr("%1 working").arg(ClaudeStatus.busy.length) : `${Translation.tr("Working")} ${ago(ClaudeStatus.busy[0]?.since ?? now)}` };
         case "awake": return { icon: "coffee", text: Translation.tr("Awake"), color: colAmber, value: AwakeTimer.leftText };
@@ -162,7 +163,7 @@ Item {
     readonly property real progress: player?.length > 0 ? Math.min(1, player.position / player.length) : 0
 
     // ── Shape ───────────────────────────────────────────────────────────
-    readonly property real sideTarget: mode === "rest" ? 0 : Math.max(leftSide.implicitWidth, rightSide.implicitWidth) + 14
+    readonly property real sideTarget: mode === "rest" ? 0 : Math.max(leftSide.implicitWidth, rightSide.implicitWidth) + 10
     property real side: sideTarget // same on both sides, so the workspaces never move
     Behavior on side { NumberAnimation { duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
     property real open: expanded ? 1 : 0
@@ -264,7 +265,8 @@ Item {
             Art { visible: root.mode === "music"; size: 24; radius: 7 }
             IslandIcon { visible: root.mode !== "music"; text: root.view.icon; color: root.view.color; Layout.leftMargin: 4 }
             IslandText {
-                Layout.maximumWidth: 150
+                // Trim to what the right side needs, so neither side is left with a gap
+                Layout.maximumWidth: Math.max(root.mode === "music" ? 110 : 76, Math.min(170, rightSide.implicitWidth - 12))
                 text: root.mode === "music" ? root.trackTitle : root.view.text
                 font.weight: Font.Medium
             }
@@ -294,7 +296,7 @@ Item {
             IslandIcon { visible: AwakeTimer.active && root.mode !== "awake"; text: "coffee"; iconSize: 15; color: root.colAmber }
             Rectangle {
                 visible: root.view.level !== undefined
-                implicitWidth: 84
+                implicitWidth: 56
                 implicitHeight: 6
                 radius: 3
                 color: "#3a3a3c"
