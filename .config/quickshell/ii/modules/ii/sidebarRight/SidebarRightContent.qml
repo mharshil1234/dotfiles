@@ -11,10 +11,8 @@ import Quickshell.Hyprland
 
 import qs.modules.ii.sidebarRight.control
 
-import qs.modules.ii.sidebarRight.bluetoothDevices
 import qs.modules.ii.sidebarRight.nightLight
 import qs.modules.ii.sidebarRight.volumeMixer
-import qs.modules.ii.sidebarRight.wifiNetworks
 
 Item {
     id: root
@@ -76,15 +74,7 @@ Item {
 
     ToggleDialog {
         shownPropertyString: "showBluetoothDialog"
-        dialog: BluetoothDialog {}
-        onShownChanged: {
-            if (!shown) {
-                Bluetooth.defaultAdapter.discovering = false;
-            } else {
-                Bluetooth.defaultAdapter.enabled = true;
-                Bluetooth.defaultAdapter.discovering = true;
-            }
-        }
+        dialog: BluetoothPage {}
     }
 
     ToggleDialog {
@@ -94,12 +84,7 @@ Item {
 
     ToggleDialog {
         shownPropertyString: "showWifiDialog"
-        dialog: WifiDialog {}
-        onShownChanged: {
-            if (!shown) return;
-            Network.enableWifi();
-            Network.rescanWifi();
-        }
+        dialog: WifiPage {}
     }
 
     component ToggleDialog: Loader {
@@ -109,7 +94,10 @@ Item {
         readonly property bool shown: root[shownPropertyString]
         anchors.fill: sidebarRightBackground
 
-        onShownChanged: if (shown) toggleDialogLoader.active = true;
+        onShownChanged: {
+            if (shown) toggleDialogLoader.active = true;
+            else if (item) item.show = false; // also when the whole sidebar closes
+        }
         active: shown
         onActiveChanged: {
             if (active) {
