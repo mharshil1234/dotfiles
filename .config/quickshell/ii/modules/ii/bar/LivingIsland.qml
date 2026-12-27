@@ -97,12 +97,12 @@ Item {
         switch (mode) {
         case "volume": return { icon: Audio.sink?.audio.muted ? "volume_off" : Audio.value < 0.4 ? "volume_down" : "volume_up", text: Audio.sink?.audio.muted ? Translation.tr("Muted") : Translation.tr("Volume"), color: Audio.sink?.audio.muted ? colRed : colText, level: Audio.value };
         case "brightness": return { icon: "light_mode", text: Translation.tr("Brightness"), color: colAmber, level: brightnessMonitor?.brightness ?? 0 };
-        case "waiting": return { icon: "auto_awesome", text: "Claude", color: colClaude, value: ClaudeStatus.waiting.length > 1 ? Translation.tr("%1 need you").arg(ClaudeStatus.waiting.length) : Translation.tr("Needs you"), strong: true };
-        case "done": return { icon: "check_circle", text: "Claude", color: colGreen, value: Translation.tr("Finished"), strong: true };
+        case "waiting": return { icon: "clawd", text: "Claude", color: colClaude, value: ClaudeStatus.waiting.length > 1 ? Translation.tr("%1 need you").arg(ClaudeStatus.waiting.length) : Translation.tr("Needs you"), strong: true };
+        case "done": return { icon: "clawd", text: "Claude", color: colGreen, value: Translation.tr("Finished"), strong: true };
         case "power": return { icon: Battery.isPluggedIn ? "bolt" : "battery_android_full", text: Battery.isPluggedIn ? Translation.tr("Charging") : Translation.tr("On battery"), color: Battery.isPluggedIn ? colGreen : colAmber, level: Battery.percentage };
         case "bluetooth": return { icon: "headphones", text: flashText, color: colBlue, value: flashValue, level: flashLevel >= 0 ? flashLevel : undefined };
         case "focus": return { icon: TimerService.pomodoroBreak ? "local_cafe" : "timer", text: TimerService.pomodoroBreak ? Translation.tr("Break") : Translation.tr("Focus"), color: colAmber, value: clock(TimerService.pomodoroSecondsLeft), strong: true };
-        case "busy": return { icon: "auto_awesome", text: "Claude", color: colClaude, value: ClaudeStatus.busy.length > 1 ? Translation.tr("%1 working").arg(ClaudeStatus.busy.length) : `${Translation.tr("Working")} ${ago(ClaudeStatus.busy[0]?.since ?? now)}` };
+        case "busy": return { icon: "clawd", text: "Claude", color: colClaude, value: ClaudeStatus.busy.length > 1 ? Translation.tr("%1 working").arg(ClaudeStatus.busy.length) : `${Translation.tr("Working")} ${ago(ClaudeStatus.busy[0]?.since ?? now)}` };
         case "awake": return { icon: "coffee", text: Translation.tr("Awake"), color: colAmber, value: AwakeTimer.leftText };
         case "next": return { icon: UpNext.item?.icon ?? "event", text: UpNext.item?.title ?? "", color: UpNext.item?.soon ? colRed : colBlue, value: UpNext.item?.when ?? "" };
         }
@@ -260,7 +260,8 @@ Item {
             height: parent.height
             spacing: 8
             Art { visible: root.mode === "music"; size: 24; radius: 7 }
-            IslandIcon { visible: root.mode !== "music"; text: root.view.icon; color: root.view.color; Layout.leftMargin: 4 }
+            ClawdIcon { visible: root.view.icon === "clawd"; Layout.leftMargin: 4 }
+            IslandIcon { visible: root.mode !== "music" && root.view.icon !== "clawd"; text: root.view.icon; color: root.view.color; Layout.leftMargin: 4 }
             IslandText {
                 // Trim to what the right side needs, so neither side is left with a gap
                 Layout.maximumWidth: Math.max(root.mode === "music" ? 110 : 76, Math.min(170, rightSide.implicitWidth - 12))
@@ -289,7 +290,7 @@ Item {
             height: parent.height
             spacing: 8
             // Something else going on besides the main thing
-            IslandIcon { visible: ClaudeStatus.busy.length > 0 && root.mode !== "busy"; text: "auto_awesome"; iconSize: 15; color: root.colClaude }
+            ClawdIcon { visible: ClaudeStatus.busy.length > 0 && root.mode !== "busy"; unit: 1.25 }
             IslandIcon { visible: AwakeTimer.active && root.mode !== "awake"; text: "coffee"; iconSize: 15; color: root.colAmber }
             Rectangle {
                 visible: root.view.level !== undefined
@@ -351,7 +352,8 @@ Item {
             spacing: 1
             RowLayout {
                 spacing: 5
-                IslandIcon { text: tile.icon; iconSize: 14; color: tile.tint }
+                ClawdIcon { visible: tile.icon === "clawd"; unit: 1 }
+                IslandIcon { visible: tile.icon !== "clawd"; text: tile.icon; iconSize: 14; color: tile.tint }
                 IslandText { Layout.fillWidth: true; text: tile.heading; font.pixelSize: Appearance.font.pixelSize.smaller; font.weight: Font.DemiBold; color: tile.tint }
             }
             IslandText { Layout.fillWidth: true; text: tile.title; font.weight: Font.Medium }
@@ -479,7 +481,7 @@ Item {
                 spacing: 10
                 Tile {
                     readonly property var session: ClaudeStatus.waiting[0] ?? ClaudeStatus.busy[0] ?? ClaudeStatus.sessions[ClaudeStatus.sessions.length - 1] ?? null
-                    icon: "auto_awesome"
+                    icon: "clawd"
                     tint: root.colClaude
                     heading: ClaudeStatus.sessions.length > 1 ? `Claude  ·  ${ClaudeStatus.sessions.length}` : "Claude"
                     title: session ? (session.name || "Claude") : Translation.tr("No sessions")
