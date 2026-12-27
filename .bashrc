@@ -37,3 +37,6 @@ ghs() {
         *) gh auth switch -h github.com -u "$1" ;;
     esac && echo "Active GitHub account: $(gh api user -q .login)"
 }
+
+# tmux: attach to "main" session or create it
+alias t='tmux new-session -A -s main'
