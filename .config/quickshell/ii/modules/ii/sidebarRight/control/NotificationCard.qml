@@ -8,15 +8,19 @@ import qs.modules.ii.bar
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Notifications
 
 /**
  * One app's notifications. Identical ones are shown once with a count.
+ * Used in the sidebar and, with popup: true, for the pop-ups.
  * Click: open/close. Swipe sideways, middle-click or the x: dismiss.
  */
 Item {
     id: root
     required property var group
     property bool expanded: false
+    property bool popup: false
+    readonly property bool urgent: list.some(n => n.urgency === NotificationUrgency.Critical.toString())
     readonly property int maxShown: 20
     readonly property var list: group?.notifications ?? []
     readonly property var latest: list[list.length - 1]
@@ -34,8 +38,29 @@ Item {
     function dismiss(direction) { slide.to = direction * (width + 30); slide.start(); }
 
     implicitHeight: box.implicitHeight
-    clip: true
+    clip: !popup
     opacity: 1 - Math.min(0.8, Math.abs(box.x) / width)
+
+    component Actions: Flow {
+        id: actions
+        required property var notif
+        readonly property int buttonCount: notif?.actions?.length ?? 0
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        visible: buttonCount > 0
+        spacing: 6
+        Repeater {
+            model: actions.notif?.actions ?? []
+            delegate: RoundButton {
+                required property var modelData
+                size: 28
+                label: modelData.text || Translation.tr("Open")
+                color: Ui.track
+                colorHover: "#48484a"
+                onClicked: Notifications.attemptInvokeAction(actions.notif.notificationId, modelData.identifier)
+            }
+        }
+    }
 
     NumberAnimation { id: slide; target: box; property: "x"; duration: 200; easing.type: Easing.OutCubic; onFinished: if (to !== 0) Notifications.discardNotifications(root.list.map(n => n.notificationId)) }
     DragHandler {
@@ -48,16 +73,25 @@ Item {
         }
     }
 
+    StyledRectangularShadow { target: box; visible: root.popup }
     Rectangle {
         id: box
         width: parent.width
         implicitHeight: content.implicitHeight + 24
         radius: 22
-        color: hover.hovered && root.canExpand && !root.expanded ? "#232326" : Ui.tile
+        color: root.popup ? Ui.background : hover.hovered && root.canExpand && !root.expanded ? "#232326" : Ui.tile
+        border.width: root.popup ? 1 : 0
+        border.color: root.urgent ? Ui.red : Ui.outline
         Behavior on color { ColorAnimation { duration: 140 } }
         Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         clip: true
-        HoverHandler { id: hover }
+        HoverHandler {
+            id: hover
+            onHoveredChanged: { // a pop-up stays while the mouse is on it
+                if (!root.popup) return;
+                root.list.forEach(n => hovered ? Notifications.cancelTimeout(n.notificationId) : Notifications.timeoutNotification(n.notificationId));
+            }
+        }
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
@@ -116,6 +150,8 @@ Item {
                     font.pixelSize: Appearance.font.pixelSize.smaller
                 }
 
+                Actions { visible: root.popup && !root.expanded && buttonCount > 0; notif: root.latest }
+
                 Repeater { // opened: every different notification
                     model: root.expanded ? root.entries.slice(0, root.maxShown) : []
                     delegate: ColumnLayout {
@@ -155,23 +191,7 @@ Item {
                             onLinkActivated: link => { Qt.openUrlExternally(link); GlobalStates.sidebarRightOpen = false; }
                             PointingHandLinkHover {}
                         }
-                        Flow {
-                            Layout.fillWidth: true
-                            visible: (entry.modelData.newest?.actions?.length ?? 0) > 0
-                            Layout.topMargin: 4
-                            spacing: 6
-                            Repeater {
-                                model: entry.modelData.newest?.actions ?? []
-                                delegate: RoundButton {
-                                    required property var modelData
-                                    size: 28
-                                    label: modelData.text || Translation.tr("Open")
-                                    color: Ui.track
-                                    colorHover: "#48484a"
-                                    onClicked: Notifications.attemptInvokeAction(entry.modelData.newest.notificationId, modelData.identifier)
-                                }
-                            }
-                        }
+                        Actions { notif: entry.modelData.newest }
                     }
                 }
                 IslandText { visible: root.expanded && root.entries.length > root.maxShown; Layout.topMargin: 6; text: Translation.tr("and %1 older").arg(root.entries.length - root.maxShown); color: Ui.dim; font.pixelSize: Appearance.font.pixelSize.smaller }

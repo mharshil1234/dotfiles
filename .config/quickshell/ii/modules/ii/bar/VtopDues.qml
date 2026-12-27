@@ -1,5 +1,4 @@
 import qs.modules.common
-import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.services
 import QtQuick
@@ -9,8 +8,11 @@ import Quickshell.Io
 
 // Pending VTOP assignments, for the clock popup. The /vtop-due Claude skill writes the list
 // (VTOP needs a manual login, so it can't refresh by itself). Hidden until the file exists.
-Column {
+PopupTile {
     id: root
+    icon: "assignment"; tint: "#ffb340"
+    title: Translation.tr("Assignments")
+    value: pending.length === 0 ? Translation.tr("Nothing pending") : pending.length
     property string filePath: `${FileUtils.trimFileProtocol(Directories.state)}/user/vtop-dues.json`
     property int maxShown: 5
     property var saved: null
@@ -43,9 +45,8 @@ Column {
     }
 
     visible: saved !== null
-    spacing: 2
 
-    FileView {
+    property FileView file: FileView {
         id: file
         path: Qt.resolvedUrl(root.filePath)
         watchChanges: true
@@ -57,37 +58,30 @@ Column {
         onLoadFailed: root.saved = null
     }
 
-    StyledPopupValueRow {
-        icon: "assignment"
-        label: Translation.tr("Assignments:")
-        value: root.pending.length === 0 ? Translation.tr("Nothing pending") : `${root.pending.length}`
-    }
     Repeater {
         model: root.pending.slice(0, root.maxShown)
         delegate: RowLayout {
             id: row
             required property var modelData
             readonly property int days: root.daysUntil(modelData.due)
-            width: root.width
+            Layout.fillWidth: true
             spacing: 10
-            StyledText {
+            IslandText {
                 Layout.preferredWidth: 82
                 text: root.dueLabel(row.modelData.due)
                 font.weight: row.days <= 1 ? Font.Bold : Font.Normal
-                color: row.days <= 0 ? Appearance.colors.colError : row.days <= 2 ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                color: row.days <= 0 ? "#ff5d55" : row.days <= 2 ? "#ffb340" : "#98989f"
             }
-            StyledText {
+            IslandText {
                 Layout.fillWidth: true
-                elide: Text.ElideRight
                 text: `${row.modelData.course} · ${row.modelData.title}`
-                color: Appearance.colors.colOnSurfaceVariant
             }
         }
     }
-    StyledText {
+    IslandText {
         visible: root.pending.length > root.maxShown || root.ageDays >= 2
         font.pixelSize: Appearance.font.pixelSize.smaller
-        color: root.ageDays >= 4 ? Appearance.colors.colError : Appearance.colors.colSubtext
+        color: root.ageDays >= 4 ? "#ff5d55" : "#98989f"
         text: [
             root.pending.length > root.maxShown ? Translation.tr("%1 more").arg(root.pending.length - root.maxShown) : "",
             root.ageDays >= 2 ? Translation.tr("Checked %1 days ago, run /vtop-due").arg(root.ageDays) : ""

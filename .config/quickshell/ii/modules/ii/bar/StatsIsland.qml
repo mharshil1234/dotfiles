@@ -54,11 +54,11 @@ Item {
     readonly property bool expanded: pinned || hoverOpen
     HoverHandler { id: hover }
     Timer { interval: 100; running: hover.hovered && !root.expanded; onTriggered: root.hoverOpen = true }
-    Timer { interval: 320; running: !hover.hovered && root.hoverOpen; onTriggered: root.hoverOpen = false }
+    Timer { interval: 130; running: !hover.hovered && root.hoverOpen; onTriggered: root.hoverOpen = false }
     property real open: expanded ? 1 : 0
     Behavior on open {
         NumberAnimation {
-            duration: root.expanded ? 340 : 240
+            duration: root.expanded ? 340 : 170
             easing.type: root.expanded ? Easing.OutBack : Easing.OutCubic
             easing.overshoot: 1.15
         }

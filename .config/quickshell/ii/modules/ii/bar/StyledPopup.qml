@@ -13,7 +13,18 @@ LazyLoader {
     default property Item contentItem
     property real popupBackgroundMargin: 0
 
-    active: hoverTarget && hoverTarget.containsMouse
+    // Custom: black card like the living island; stays open while the mouse is on it, so it can hold buttons
+    property bool black: false
+    property bool popupHovered: false
+    property bool lingering: false
+    readonly property bool wanted: (hoverTarget?.containsMouse ?? false) || popupHovered
+    onWantedChanged: {
+        if (wanted) { closeTimer.stop(); lingering = true; }
+        else closeTimer.restart();
+    }
+    property Timer closeTimer: Timer { interval: 110; onTriggered: root.lingering = false }
+
+    active: black ? lingering : (hoverTarget && hoverTarget.containsMouse)
 
     component: PanelWindow {
         id: popupWindow
@@ -60,7 +71,8 @@ LazyLoader {
 
         Rectangle {
             id: popupBackground
-            readonly property real margin: 10
+            readonly property real margin: root.black ? 16 : 10
+            HoverHandler { onHoveredChanged: root.popupHovered = hovered; Component.onDestruction: root.popupHovered = false }
             anchors {
                 fill: parent
                 leftMargin: Appearance.sizes.elevationMargin + root.popupBackgroundMargin * (!popupWindow.anchors.left)
@@ -70,12 +82,12 @@ LazyLoader {
             }
             implicitWidth: root.contentItem.implicitWidth + margin * 2
             implicitHeight: root.contentItem.implicitHeight + margin * 2
-            color: Appearance.m3colors.m3surfaceContainer
-            radius: Appearance.rounding.small
+            color: root.black ? "#000000" : Appearance.m3colors.m3surfaceContainer
+            radius: root.black ? 26 : Appearance.rounding.small
             children: [root.contentItem]
 
             border.width: 1
-            border.color: Appearance.colors.colLayer0Border
+            border.color: root.black ? "#232326" : Appearance.colors.colLayer0Border
         }
     }
 }
