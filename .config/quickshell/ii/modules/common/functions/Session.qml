@@ -21,7 +21,7 @@ Singleton {
     }
 
     function suspend() {
-        Quickshell.execDetached(["bash", "-c", "systemctl suspend || loginctl suspend"]);
+        Quickshell.execDetached(["bash", "-c", "systemctl suspend-then-hibernate || systemctl suspend"]);
     }
 
     function logout() {

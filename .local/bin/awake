@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Hold off the idle sleep on battery for a while (used by hypr/custom/scripts/idle-suspend.sh).
+# The screen still locks and turns off; closing the lid and a 2% battery still put the laptop to sleep.
+file="/run/user/$(id -u)/awake-until"
+now=$(date +%s)
+
+case "${1:-}" in
+    "")
+        until=$(cat "$file" 2>/dev/null)
+        if ((${until:-0} > now)); then echo "Staying awake until $(date -d "@$until" '+%a %H:%M')."
+        else echo "Normal idle sleep. Usage: awake 3h | 45m | 1h30m | off"; fi ;;
+    off)
+        rm -f "$file"; echo "Back to normal idle sleep." ;;
+    *)
+        if [[ $1 =~ ^(([0-9]{1,3})h)?(([0-9]{1,4})m)?$ ]]; then
+            secs=$((10#${BASH_REMATCH[2]:-0} * 3600 + 10#${BASH_REMATCH[4]:-0} * 60))
+        fi
+        ((${secs:-0} > 0)) || { echo "Usage: awake 3h | 45m | 1h30m | off" >&2; exit 1; }
+        until=$((now + secs))
+        echo "$until" > "$file" || exit 1
+        echo "Staying awake until $(date -d "@$until" '+%a %H:%M'). Keep the lid open if on battery." ;;
+esac
