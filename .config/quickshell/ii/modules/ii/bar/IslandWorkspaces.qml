@@ -17,6 +17,9 @@ MouseArea {
     readonly property int activeId: monitor?.activeWorkspace?.id ?? 1
     readonly property int group: Math.floor((activeId - 1) / shown)
     property bool showNumbers: false
+    // The island is black in light mode too, so these don't follow the theme's text colors
+    readonly property color colAccent: Appearance.m3colors.darkmode ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer
+    readonly property color colOnAccent: Appearance.m3colors.darkmode ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
 
     implicitWidth: row.implicitWidth
     implicitHeight: 32
@@ -70,8 +73,8 @@ MouseArea {
                     width: slot.active ? (root.showNumbers ? 26 : 36) : (slot.occupied ? 26 : 0)
                     height: 24
                     radius: height / 2
-                    color: slot.active ? Appearance.colors.colPrimary
-                        : ColorUtils.transparentize(Appearance.colors.colOnLayer0, slot.containsMouse ? 0.82 : 1)
+                    color: slot.active ? root.colAccent
+                        : ColorUtils.transparentize("#ffffff", slot.containsMouse ? 0.82 : 1)
                     Behavior on width { animation: Appearance.animation.elementMove.numberAnimation.createObject(this) }
                     Behavior on color { animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this) }
                 }
@@ -93,7 +96,7 @@ MouseArea {
                     width: slot.active ? 10 : 6
                     height: width
                     radius: width / 2
-                    color: slot.active ? Appearance.colors.colOnPrimary : Appearance.colors.colOutlineVariant
+                    color: slot.active ? root.colOnAccent : "#48484a"
                     opacity: slot.containsMouse ? 1 : 0.9
                 }
 
@@ -104,9 +107,9 @@ MouseArea {
                     text: slot.wsId
                     font.pixelSize: 12
                     font.weight: Font.Black
-                    color: slot.active ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
+                    color: slot.active ? root.colOnAccent : "#ffffff"
                     style: Text.Outline
-                    styleColor: slot.active ? Appearance.colors.colPrimary : Appearance.m3colors.m3surfaceContainer
+                    styleColor: slot.active ? root.colAccent : "#000000"
                 }
             }
         }

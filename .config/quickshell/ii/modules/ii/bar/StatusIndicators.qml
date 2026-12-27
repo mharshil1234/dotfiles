@@ -15,13 +15,13 @@ RippleButton {
     implicitHeight: 26
     buttonRadius: Appearance.rounding.full
     colBackground: "transparent"
-    colBackgroundHover: Appearance.colors.colLayer1Hover
-    colRipple: Appearance.colors.colLayer1Active
+    colBackgroundHover: "#2c2c2e"
+    colRipple: "#48484a"
     colBackgroundToggled: Appearance.colors.colSecondaryContainer
     colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
     colRippleToggled: Appearance.colors.colSecondaryContainerActive
     toggled: GlobalStates.sidebarRightOpen
-    readonly property color colText: toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer0
+    readonly property color colText: toggled ? Appearance.m3colors.m3onSecondaryContainer : "#ffffff"
     onPressed: GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen
     altAction: () => root.dndMenuOpen = !root.dndMenuOpen
 
@@ -153,8 +153,8 @@ RippleButton {
         anchors.centerIn: parent
         spacing: 10
 
-        Icon { readonly property bool muted: Audio.sink?.audio?.muted ?? false; text: muted ? "volume_off" : "volume_up"; color: muted ? Appearance.colors.colError : root.colText }
-        Icon { readonly property bool muted: Audio.source?.audio?.muted ?? false; text: muted ? "mic_off" : "mic"; color: muted ? Appearance.colors.colError : root.colText }
+        Icon { readonly property bool muted: Audio.sink?.audio?.muted ?? false; text: muted ? "volume_off" : "volume_up"; color: muted ? "#ff5d55" : root.colText }
+        Icon { readonly property bool muted: Audio.source?.audio?.muted ?? false; text: muted ? "mic_off" : "mic"; color: muted ? "#ff5d55" : root.colText }
         HyprlandXkbIndicator { Layout.alignment: Qt.AlignVCenter; color: root.colText }
         Icon { text: Network.materialSymbol }
         Icon {
@@ -177,14 +177,14 @@ RippleButton {
                 implicitWidth: Math.max(14, badgeText.implicitWidth + 6)
                 implicitHeight: 14
                 radius: 7
-                color: Appearance.colors.colPrimary
+                color: Appearance.m3colors.darkmode ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer
                 StyledText {
                     id: badgeText
                     anchors.centerIn: parent
                     text: Notifications.unread > 9 ? "9+" : Notifications.unread
                     font.pixelSize: 9
                     font.weight: Font.Bold
-                    color: Appearance.colors.colOnPrimary
+                    color: Appearance.m3colors.darkmode ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
                 }
             }
         }

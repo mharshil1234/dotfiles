@@ -254,6 +254,32 @@ Scope {
         }
     }
 
+    // Custom: system stats pill on the left, same idea as the living island
+    LazyLoader {
+        active: GlobalStates.barOpen && !GlobalStates.screenLocked
+        component: PanelWindow {
+            id: statsWindow
+            visible: GlobalStates.statsPillX >= 0 && !(ToplevelManager.activeToplevel?.fullscreen ?? false)
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell:island"
+            WlrLayershell.layer: WlrLayer.Overlay
+            anchors { top: true; left: true }
+            margins.left: GlobalStates.statsPillX - 20 // room for the shadow
+            implicitWidth: 390
+            implicitHeight: 460
+            mask: Region { item: stats }
+            Component.onCompleted: GlobalFocusGrab.addPersistent(statsWindow)
+            Component.onDestruction: GlobalFocusGrab.removePersistent(statsWindow)
+            StatsIsland {
+                id: stats
+                x: 20
+                y: (Appearance.sizes.barHeight - pillHeight) / 2
+                Binding { target: GlobalStates; property: "statsPillWidth"; value: stats.pillWidth }
+            }
+        }
+    }
+
     IpcHandler {
         target: "bar"
 

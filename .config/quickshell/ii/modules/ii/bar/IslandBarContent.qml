@@ -26,13 +26,15 @@ Item {
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
-    readonly property real islandHeight: 32
+    readonly property real islandHeight: 34
     readonly property real gap: 8
     readonly property real edge: 10
-    readonly property color colIsland: ColorUtils.transparentize(Appearance.m3colors.m3surfaceContainerHigh, 0.18) // one step lighter than the strip
-    readonly property color colIslandBorder: ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.45)
-    readonly property color colText: Appearance.colors.colOnLayer0
-    readonly property color colDim: Appearance.colors.colSubtext
+    // Solid black in light and dark mode, like the living island
+    readonly property color colIsland: "#000000"
+    readonly property color colIslandBorder: "#232326"
+    readonly property color colDivider: "#3a3a3c"
+    readonly property color colText: "#ffffff"
+    readonly property color colAccent: Appearance.m3colors.darkmode ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer
 
     // ── Shared island look ──────────────────────────────────────────────
     component Island: Item {
@@ -60,33 +62,6 @@ Item {
             anchors.rightMargin: island.padding
         }
         // No width animation here: contents animate themselves, so the island always hugs them exactly
-    }
-
-    component Ring: Item {
-        id: ring
-        required property string icon
-        property real value: 0
-        property int warningThreshold: 100
-        readonly property bool warning: value * 100 >= warningThreshold
-        Layout.alignment: Qt.AlignVCenter
-        implicitWidth: 24
-        implicitHeight: 24
-        CircularProgress {
-            anchors.centerIn: parent
-            implicitSize: 24
-            lineWidth: 3
-            value: ring.value
-            enableAnimation: false
-            colPrimary: ring.warning ? Appearance.colors.colError : Appearance.colors.colPrimary
-            colSecondary: ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.82)
-        }
-        MaterialSymbol {
-            anchors.centerIn: parent
-            fill: 1
-            text: ring.icon
-            iconSize: 13
-            color: ring.warning ? Appearance.colors.colError : Appearance.colors.colOnLayer0
-        }
     }
 
     // ── Full-width background strip, 82% opaque (same as kitty) ─────────────────────────
@@ -125,7 +100,10 @@ Item {
                 padding: 4
                 LeftSidebarButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    colBackground: ColorUtils.transparentize(Appearance.colors.colPrimary, 0.82)
+                    colBackground: "transparent"
+                    colBackgroundHover: "#2c2c2e"
+                    colRipple: "#48484a"
+                    iconColor: root.colText
                 }
             }
 
@@ -136,26 +114,13 @@ Item {
                 Layout.rightMargin: 6
             }
 
-            // Resources: three ring gauges
-            Island {
-                padding: 6
-                MouseArea {
-                    id: resArea
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: resRow.implicitWidth
-                    implicitHeight: root.islandHeight
-                    hoverEnabled: !Config.options.bar.tooltips.clickToShow
-                    acceptedButtons: Qt.NoButton
-                    RowLayout {
-                        id: resRow
-                        anchors.centerIn: parent
-                        spacing: 6
-                        Ring { icon: "planner_review"; value: ResourceUsage.cpuUsage; warningThreshold: Config.options.bar.resources.cpuWarningThreshold }
-                        Ring { icon: "memory"; value: ResourceUsage.memoryUsedPercentage; warningThreshold: Config.options.bar.resources.memoryWarningThreshold }
-                        Ring { icon: "swap_horiz"; value: ResourceUsage.swapUsedPercentage; warningThreshold: Config.options.bar.resources.swapWarningThreshold }
-                    }
-                    ResourcesPopup { hoverTarget: resArea }
-                }
+            // Resources: room for the stats pill, which is its own window (StatsIsland.qml, opened from Bar.qml)
+            Item {
+                id: statsSpace
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: GlobalStates.statsPillWidth
+                implicitHeight: root.islandHeight
+                Binding { target: GlobalStates; property: "statsPillX"; value: root.edge + statsSpace.x }
             }
         }
     }
@@ -205,7 +170,7 @@ Item {
             // Tools: always shown (screenshot, on-screen keyboard, dark mode)
             Island {
                 padding: 4
-                UtilButtons { anchors.verticalCenter: parent.verticalCenter }
+                UtilButtons { anchors.verticalCenter: parent.verticalCenter; iconColor: root.colText; hoverColor: "#2c2c2e" }
             }
 
             // Status: tray + indicators (click = right sidebar)
@@ -222,13 +187,14 @@ Item {
                         Layout.leftMargin: 6
                         invertSide: Config?.options.bar.bottom
                         showSeparator: false
+                        iconColor: root.colText
                     }
                     Rectangle {
                         visible: tray.hasItems
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: 1
                         implicitHeight: 14
-                        color: root.colIslandBorder
+                        color: root.colDivider
                     }
                     StatusIndicators { Layout.alignment: Qt.AlignVCenter }
                 }
@@ -246,7 +212,7 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: 1
                         implicitHeight: 18
-                        color: root.colIslandBorder
+                        color: root.colDivider
                     }
                     MouseArea {
                         id: clockArea
@@ -280,7 +246,7 @@ Item {
                                 font.pixelSize: 9
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: 0.8
-                                color: Appearance.colors.colPrimary
+                                color: root.colAccent
                             }
                         }
                         ClockWidgetPopup { hoverTarget: clockArea }

@@ -11,11 +11,12 @@ MouseArea {
     id: root
     readonly property real pct: Battery.percentage
     readonly property bool charging: Battery.isCharging
-    readonly property color fillColor: charging ? Appearance.colors.colPrimary
-        : (pct <= Config.options.battery.critical / 100) ? Appearance.colors.colError
+    readonly property color colAccent: Appearance.m3colors.darkmode ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer
+    readonly property color fillColor: charging ? colAccent
+        : (pct <= Config.options.battery.critical / 100) ? "#ff5d55"
         : (pct <= Config.options.battery.low / 100) ? "#ffb347"
         : powerSaver ? "#f5c451" // amber: power saver on
-        : Appearance.colors.colPrimary
+        : colAccent
     readonly property bool powerSaver: PowerProfiles.profile === PowerProfile.PowerSaver
 
     implicitWidth: row.implicitWidth
@@ -39,7 +40,7 @@ MouseArea {
                 radius: 4
                 color: "transparent"
                 border.width: 1.5
-                border.color: ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.45)
+                border.color: ColorUtils.transparentize("#ffffff", 0.45)
                 Rectangle {
                     x: 2.5; y: 2.5
                     width: Math.max(3, (parent.width - 5) * root.pct)
@@ -55,15 +56,15 @@ MouseArea {
                     text: "bolt"
                     fill: 1
                     iconSize: 13
-                    color: Appearance.colors.colOnLayer0
+                    color: "#ffffff"
                     style: Text.Outline
-                    styleColor: Appearance.m3colors.m3surfaceContainer
+                    styleColor: "#000000"
                 }
             }
             Rectangle {
                 anchors { left: body.right; leftMargin: 1; verticalCenter: body.verticalCenter }
                 width: 2; height: 5; radius: 1
-                color: ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.45)
+                color: ColorUtils.transparentize("#ffffff", 0.45)
             }
         }
         StyledText {
@@ -74,7 +75,7 @@ MouseArea {
             text: `${Math.round(root.pct * 100)}%`
             font.pixelSize: Appearance.font.pixelSize.small
             font.weight: Font.Medium
-            color: Appearance.colors.colOnLayer0
+            color: "#ffffff"
         }
     }
 

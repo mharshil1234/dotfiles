@@ -20,6 +20,8 @@ Singleton {
     property bool mediaPopupByHover: false // opened by hovering (closes when the pointer leaves), not by click
     property real mediaPillX: -1 // custom: screen x of the island bar's Spotify pill (media popup lines up with it)
     property bool livingIslandVisible: false // custom: the bar's living island shows volume/brightness itself (LivingIsland.qml)
+    property real statsPillX: -1 // custom: where the bar leaves room for the stats pill, and its width (StatsIsland.qml)
+    property real statsPillWidth: 0
     property bool osdBrightnessOpen: false
     property bool osdVolumeOpen: false
     property bool oskOpen: false
