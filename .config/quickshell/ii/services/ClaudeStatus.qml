@@ -53,7 +53,7 @@ Singleton {
             property bool alive: true
 
             function publish() {
-                const parked = info?.kind === "bg" && (info.status ?? "idle") === "idle"; // background worker with nothing to do
+                const parked = (info?.status ?? "idle") === "idle" && (info?.kind === "bg" || !info?.promptedAt); // background worker, or opened but never used
                 if (!info || info.spare || parked || !alive) { root.lastStatus[pid] = "idle"; root.drop(pid); return; }
                 root.put(pid, {
                     name: info.nameSource === "derived" || !info.name ? (info.cwd ?? "").split("/").pop() : info.name,
