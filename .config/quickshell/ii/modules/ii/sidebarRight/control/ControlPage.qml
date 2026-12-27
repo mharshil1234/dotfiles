@@ -12,6 +12,8 @@ Rectangle {
     property bool on
     property bool busy // spinner next to the title
     property string offText
+    property bool hasSwitch: true
+    property bool hasSettings: true
     property bool show: false // set by SidebarRightContent's ToggleDialog
     default property alias content: column.data
     signal dismiss()
@@ -44,27 +46,10 @@ Rectangle {
             RotationAnimation on rotation { running: root.busy && root.on && root.visible; loops: Animation.Infinite; from: 0; to: 360; duration: 900 }
         }
         Item { Layout.fillWidth: true }
-        MouseArea { // switch
-            implicitWidth: 52
-            implicitHeight: 30
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggled()
-            Rectangle {
-                anchors.fill: parent
-                radius: height / 2
-                color: root.on ? Ui.blue : Ui.track
-                Behavior on color { ColorAnimation { duration: 160 } }
-                Rectangle {
-                    x: root.on ? parent.width - width - 3 : 3
-                    y: 3; width: 24; height: 24; radius: 12
-                    color: "#ffffff"
-                    Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                }
-            }
-        }
+        Switch { visible: root.hasSwitch; on: root.on; onClicked: root.toggled() }
     }
     StyledFlickable {
-        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: footer.top; margins: 16; topMargin: 14; bottomMargin: 12 }
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: root.hasSettings ? footer.top : parent.bottom; margins: 16; topMargin: 14; bottomMargin: root.hasSettings ? 12 : 16 }
         visible: root.on
         clip: true
         contentHeight: column.implicitHeight
@@ -74,6 +59,7 @@ Rectangle {
     RoundButton {
         id: footer
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
+        visible: root.hasSettings
         size: 40
         icon: "tune"
         label: Translation.tr("More settings")

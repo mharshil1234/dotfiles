@@ -11,8 +11,6 @@ import Quickshell.Hyprland
 
 import qs.modules.ii.sidebarRight.control
 
-import qs.modules.ii.sidebarRight.nightLight
-import qs.modules.ii.sidebarRight.volumeMixer
 
 Item {
     id: root
@@ -32,6 +30,7 @@ Item {
                 root.showBluetoothDialog = false;
                 root.showAudioOutputDialog = false;
                 root.showAudioInputDialog = false;
+                root.showNightLightDialog = false;
             }
         }
     }
@@ -60,16 +59,12 @@ Item {
 
     ToggleDialog {
         shownPropertyString: "showAudioOutputDialog"
-        dialog: VolumeDialog {
-            isSink: true
-        }
+        dialog: VolumePage {}
     }
 
     ToggleDialog {
         shownPropertyString: "showAudioInputDialog"
-        dialog: VolumeDialog {
-            isSink: false
-        }
+        dialog: VolumePage { isSink: false }
     }
 
     ToggleDialog {
@@ -79,7 +74,7 @@ Item {
 
     ToggleDialog {
         shownPropertyString: "showNightLightDialog"
-        dialog: NightLightDialog {}
+        dialog: NightLightPage {}
     }
 
     ToggleDialog {

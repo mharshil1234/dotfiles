@@ -92,10 +92,10 @@ RippleButton {
                 anchors.centerIn: parent
                 implicitWidth: menuCol.implicitWidth + 12
                 implicitHeight: menuCol.implicitHeight + 12
-                radius: Appearance.rounding.large
-                color: ColorUtils.transparentize(Appearance.m3colors.m3surfaceContainerHigh, 0.18) // like the bar islands
+                radius: 24
+                color: "#000000"
                 border.width: 1
-                border.color: ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.45)
+                border.color: "#232326"
 
                 component MenuItem: RippleButton {
                     id: item
@@ -106,15 +106,15 @@ RippleButton {
                     implicitWidth: itemRow.implicitWidth + 28
                     implicitHeight: 34
                     buttonRadius: Appearance.rounding.full
-                    colBackground: current ? Appearance.colors.colSecondaryContainer : "transparent"
-                    colBackgroundHover: Appearance.colors.colLayer1Hover
-                    colRipple: Appearance.colors.colLayer1Active
+                    colBackground: current ? "#3a3a3c" : "transparent"
+                    colBackgroundHover: "#2c2c2e"
+                    colRipple: "#48484a"
                     RowLayout {
                         id: itemRow
                         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                         spacing: 10
-                        MaterialSymbol { text: item.symbol; iconSize: 18; color: Appearance.colors.colOnLayer0 }
-                        StyledText { text: item.label; color: Appearance.colors.colOnLayer0 }
+                        MaterialSymbol { text: item.symbol; iconSize: 18; color: "#ffffff" }
+                        StyledText { text: item.label; color: "#ffffff" }
                     }
                 }
 
@@ -126,11 +126,11 @@ RippleButton {
                         Layout.margins: 8
                         Layout.bottomMargin: 4
                         spacing: 10
-                        MaterialSymbol { text: "do_not_disturb_on"; iconSize: 20; fill: 1; color: Appearance.colors.colPrimary }
+                        MaterialSymbol { text: "do_not_disturb_on"; iconSize: 20; fill: 1; color: "#bf8cff" }
                         ColumnLayout {
                             spacing: 0
-                            StyledText { text: Translation.tr("Do not disturb"); font.weight: Font.DemiBold; color: Appearance.colors.colOnLayer0 }
-                            StyledText { text: root.dndStatus; font.pixelSize: Appearance.font.pixelSize.smaller; color: Appearance.colors.colSubtext }
+                            StyledText { text: Translation.tr("Do not disturb"); font.weight: Font.DemiBold; color: "#ffffff" }
+                            StyledText { text: root.dndStatus; font.pixelSize: Appearance.font.pixelSize.smaller; color: "#98989f" }
                         }
                     }
                     MenuItem { symbol: "schedule"; label: Translation.tr("For 1 hour"); onClicked: root.setDnd(60) }

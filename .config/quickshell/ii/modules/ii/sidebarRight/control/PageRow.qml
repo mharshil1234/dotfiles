@@ -10,6 +10,7 @@ Rectangle {
     required property string title
     property string detail
     property bool highlighted
+    property color highlightColor: Ui.blue
     property bool clickable: true
     property alias side: sideRow.data
     default property alias extra: extraColumn.data
@@ -28,14 +29,14 @@ Rectangle {
             spacing: 12
             Rectangle {
                 implicitWidth: 36; implicitHeight: 36; radius: 18
-                color: root.highlighted ? Ui.blue : Ui.track
+                color: root.highlighted ? root.highlightColor : Ui.track
                 IslandIcon { anchors.centerIn: parent; text: root.icon; color: root.highlighted ? "#000000" : Ui.text }
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
                 IslandText { Layout.fillWidth: true; text: root.title; textFormat: Text.PlainText; font.weight: Font.Medium }
-                IslandText { Layout.fillWidth: true; visible: text !== ""; text: root.detail; textFormat: Text.PlainText; color: root.highlighted ? Ui.blue : Ui.dim; font.pixelSize: Appearance.font.pixelSize.smaller }
+                IslandText { Layout.fillWidth: true; visible: text !== ""; text: root.detail; textFormat: Text.PlainText; color: root.highlighted ? root.highlightColor : Ui.dim; font.pixelSize: Appearance.font.pixelSize.smaller }
             }
             RowLayout { id: sideRow; spacing: 6 }
         }

@@ -11,6 +11,8 @@ Item {
     required property real value // 0-1
     property bool muted
     property bool iconClickable
+    property color trackColor: Ui.tile
+    property color fillColor: "#e8e8ed"
     signal moved(real value)
     signal iconClicked()
     Layout.fillWidth: true
@@ -20,8 +22,8 @@ Item {
     Rectangle {
         id: track
         anchors.fill: parent
-        radius: 18
-        color: Ui.tile
+        radius: Math.min(18, height / 2)
+        color: root.trackColor
         clip: true
         Item { // the fill keeps the track's rounded corners at low values
             width: parent.width * root.shown
@@ -31,7 +33,7 @@ Item {
                 width: track.width
                 height: parent.height
                 radius: track.radius
-                color: root.muted ? Ui.faint : "#e8e8ed"
+                color: root.muted ? Ui.faint : root.fillColor
             }
             Behavior on width { enabled: !area.pressed; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         }
