@@ -46,6 +46,7 @@ sof-firmware
 spotify-launcher
 sudo
 timeshift
+tmux
 ufw
 unzip
 vim
