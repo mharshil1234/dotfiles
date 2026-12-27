@@ -26,6 +26,7 @@ less
 libva-intel-driver
 linux
 linux-firmware
+linux-headers
 mpv
 nano
 network-manager-applet
@@ -37,6 +38,7 @@ pacman-contrib
 papirus-icon-theme
 pipewire-alsa
 plasma-meta
+plymouth
 power-profiles-daemon
 python-pip
 python-requests
@@ -45,6 +47,7 @@ reflector
 sof-firmware
 spotify-launcher
 sudo
+tailscale
 timeshift
 tmux
 ufw
