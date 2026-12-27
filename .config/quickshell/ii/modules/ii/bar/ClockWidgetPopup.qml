@@ -122,6 +122,12 @@ StyledPopup {
             }
         }
 
+        // Pending VTOP assignments (custom)
+        VtopDues {
+            Layout.fillWidth: true
+            Layout.maximumWidth: 320
+        }
+
         // Tasks
         Column {
             spacing: 0
