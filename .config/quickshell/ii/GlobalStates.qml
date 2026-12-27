@@ -22,6 +22,7 @@ Singleton {
     property bool livingIslandVisible: false // custom: the bar's living island shows volume/brightness itself (LivingIsland.qml)
     property real statsPillX: -1 // custom: where the bar leaves room for the stats pill, and its width (StatsIsland.qml)
     property real statsPillWidth: 0
+    property real windowPillX: -1 // same for the window pill (WindowIsland.qml)
     property bool osdBrightnessOpen: false
     property bool osdVolumeOpen: false
     property bool oskOpen: false

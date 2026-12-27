@@ -107,13 +107,6 @@ Item {
                 }
             }
 
-            // Active window, directly on the bar background
-            WindowInfo {
-                Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: 2
-                Layout.rightMargin: 6
-            }
-
             // Resources: room for the stats pill, which is its own window (StatsIsland.qml, opened from Bar.qml)
             Item {
                 id: statsSpace
@@ -121,6 +114,12 @@ Item {
                 implicitWidth: GlobalStates.statsPillWidth
                 implicitHeight: root.islandHeight
                 Binding { target: GlobalStates; property: "statsPillX"; value: root.edge + statsSpace.x }
+            }
+
+            // Current window: also its own window (WindowIsland.qml). Last, so its changing width moves nothing
+            Item {
+                id: windowSpace
+                Binding { target: GlobalStates; property: "windowPillX"; value: root.edge + windowSpace.x }
             }
         }
     }

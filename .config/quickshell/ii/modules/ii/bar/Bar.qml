@@ -280,6 +280,32 @@ Scope {
         }
     }
 
+    // Custom: current window pill next to it
+    LazyLoader {
+        active: GlobalStates.barOpen && !GlobalStates.screenLocked
+        component: PanelWindow {
+            id: windowWindow
+            visible: GlobalStates.windowPillX >= 0 && !(ToplevelManager.activeToplevel?.fullscreen ?? false)
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell:island"
+            WlrLayershell.layer: WlrLayer.Overlay
+            anchors { top: true; left: true }
+            margins.left: GlobalStates.windowPillX - 20 // room for the shadow
+            implicitWidth: 430
+            implicitHeight: 600
+            mask: Region { item: windowIsland }
+            Component.onCompleted: GlobalFocusGrab.addPersistent(windowWindow)
+            Component.onDestruction: GlobalFocusGrab.removePersistent(windowWindow)
+            WindowIsland {
+                id: windowIsland
+                x: 20
+                y: (Appearance.sizes.barHeight - pillHeight) / 2
+                monitor: Hyprland.monitorFor(windowWindow.screen)
+            }
+        }
+    }
+
     IpcHandler {
         target: "bar"
 
