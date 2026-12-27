@@ -47,7 +47,7 @@ Item {
     HoverHandler { id: hover; onHoveredChanged: if (!hovered) root.pinned = false } // leaving always closes it, however it was opened
     Timer { // just long enough to ignore the pointer passing by
         interval: 100
-        running: hover.hovered && !root.expanded
+        running: hover.hovered && !root.expanded && !playButton.containsMouse // the card would cover the button
         onTriggered: root.hoverOpen = true
     }
     Timer { interval: 130; running: !hover.hovered && root.hoverOpen; onTriggered: root.hoverOpen = false }
@@ -315,8 +315,26 @@ Item {
                 font.weight: root.view.strong ? Font.DemiBold : Font.Medium
                 font.features: { "tnum": 1 }
             }
-            Spectrum { visible: root.mode === "music" && root.playing; count: 6; height: 18; Layout.rightMargin: 4 }
-            IslandIcon { visible: root.mode === "music" && !root.playing; text: "pause"; color: root.colDim; Layout.rightMargin: 2 }
+            MouseArea { // play button; moving bars while playing, which turn into pause under the mouse
+                id: playButton
+                property double lastClick: 0
+                visible: root.mode === "music"
+                implicitWidth: 28 // as wide as the bars
+                implicitHeight: 26
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                scale: pressed ? 0.88 : 1
+                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+                onClicked: {
+                    const t = Date.now();
+                    if (t - lastClick < 350) return; // the click can arrive twice
+                    lastClick = t;
+                    root.player?.togglePlaying();
+                }
+                Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: 13; color: playButton.containsMouse ? "#3a3a3c" : root.colTile; visible: !bars.visible }
+                Spectrum { id: bars; anchors.centerIn: parent; visible: root.playing && !playButton.containsMouse; count: 6; height: 18 }
+                IslandIcon { anchors.centerIn: parent; visible: !bars.visible; text: root.playing ? "pause" : "play_arrow" }
+            }
         }
     }
 
